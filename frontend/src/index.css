@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/* 1. Print Logic: Hide everything except the receipt during printing */
+@media print {
+  /* Hide the entire app background, navigation, and sidebar */
+  body * {
+    visibility: hidden;
+  }
+
+  /* Show only the receipt container and its children */
+  .fixed.inset-0.z-\[100\], 
+  .fixed.inset-0.z-\[100\] * {
+    visibility: visible;
+  }
+
+  /* Position the receipt at the very top left of the paper */
+  .fixed.inset-0.z-\[100\] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: white !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Hide the action buttons on the actual paper */
+  .no-print {
+    display: none !important;
+  }
+
+  /* Remove margins/padding added by browsers */
+  @page {
+    margin: 0;
+  }
+  
+  body {
+    margin: 1.6cm;
+  }
+}
+
+/* 2. Custom scrollbar for your dark dashboard */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #020617; 
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* 3. Smooth fade-in for the receipt overlay */
+.animate-in {
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
