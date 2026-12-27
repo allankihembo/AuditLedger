@@ -2,25 +2,18 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from passlib.context import CryptContext
 import mysql.connector
+from database import get_db_connection
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 # Passlib configuration
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-def get_db():
-    return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="root", 
-        database="audit_ledger_db"
-    )
-
 class LoginRequest(BaseModel):
     username: str
     password: str
 
-# NEW: Registration Request Schema
+# Registration Request Schema
 class RegisterRequest(BaseModel):
     username: str
     password: str
@@ -28,7 +21,7 @@ class RegisterRequest(BaseModel):
 
 @router.post("/register")
 def register(req: RegisterRequest):
-    db = get_db()
+    db = get_db_connection()
     cursor = db.cursor()
     
     try:
@@ -57,7 +50,7 @@ def register(req: RegisterRequest):
 
 @router.post("/login")
 def login(req: LoginRequest):
-    db = get_db()
+    db = get_db_connection()
     cursor = db.cursor(dictionary=True)
     
     try:
@@ -65,12 +58,6 @@ def login(req: LoginRequest):
         query = "SELECT id, username, password_hash, role FROM users WHERE TRIM(username) = %s"
         cursor.execute(query, (req.username.strip(),))
         user = cursor.fetchone()
-
-        # --- DEBUG UTILITY ---
-        # Provides a fresh hash in logs to help repair the DB manually if needed
-        fresh_hash = pwd_context.hash("admin123")
-        print(f"\n--- [LOGIN ATTEMPT: {req.username}] ---")
-        print(f"Fresh 'admin123' Hash for DB repair: {fresh_hash}")
 
         if not user:
             print("Status: User not found in database.")
