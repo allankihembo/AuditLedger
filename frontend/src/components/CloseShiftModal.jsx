@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+
 const CloseShiftModal = ({ isOpen, activeShift, onCloseComplete, onCancel }) => {
   const [actualCash, setActualCash] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -12,16 +14,15 @@ const CloseShiftModal = ({ isOpen, activeShift, onCloseComplete, onCancel }) => 
     setIsSubmitting(true);
     setError(null);
 
-    // Convert to number for the backend
     const closingAmount = parseFloat(actualCash);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/shifts/close', {
+      const response = await fetch(`${API_URL}/shifts/close`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           shift_id: activeShift.id,
-          closing_cash: closingAmount || 0, // UPDATED KEY: matches shifts.py
+          closing_cash: closingAmount || 0,
         }),
       });
 

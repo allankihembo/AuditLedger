@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Lock, ArrowRight, User, ShieldCheck } from 'lucide-react';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+
 const OpenShiftModal = ({ isOpen, onOpenShift, currentUser }) => {
   const [openingFloat, setOpeningFloat] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // If there is an active shift, we don't show the modal
   if (!isOpen) return null;
 
   const handleSubmit = async (e) => {
@@ -21,12 +22,11 @@ const OpenShiftModal = ({ isOpen, onOpenShift, currentUser }) => {
 
     setLoading(true);
     try {
-      // This calls your FastAPI backend
-      const response = await fetch('http://127.0.0.1:8000/shifts/open', {
+      const response = await fetch(`${API_URL}/shifts/open`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          user_id: currentUser?.id || 1, // Defaulting to 1 for testing
+          user_id: currentUser?.id || 1,
           opening_cash: amount
         })
       });
@@ -34,7 +34,7 @@ const OpenShiftModal = ({ isOpen, onOpenShift, currentUser }) => {
       const data = await response.json();
 
       if (response.ok) {
-        onOpenShift(data); // This tells the parent app the shift is active
+        onOpenShift(data);
       } else {
         setError(data.detail || 'Failed to open shift');
       }
@@ -122,3 +122,4 @@ const OpenShiftModal = ({ isOpen, onOpenShift, currentUser }) => {
 };
 
 export default OpenShiftModal;
+

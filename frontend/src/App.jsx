@@ -10,7 +10,9 @@ import OpenShiftModal from './components/OpenShiftModal';
 import CloseShiftModal from './components/CloseShiftModal'; 
 import ShiftHeader from './components/ShiftHeader'; 
 import LoginScreen from './components/LoginScreen';
-import RegisterScreen from './components/RegisterScreen'; // NEW IMPORT
+import RegisterScreen from './components/RegisterScreen';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
 function App() {
   const [inventory, setInventory] = useState([]);
@@ -19,7 +21,7 @@ function App() {
   const [cart, setCart] = useState([]); 
   const [activeShift, setActiveShift] = useState(null);
   const [showCloseModal, setShowCloseModal] = useState(false);
-  const [isRegistering, setIsRegistering] = useState(false); // NEW STATE
+  const [isRegistering, setIsRegistering] = useState(false);
   
   const [currentUser, setCurrentUser] = useState(() => {
     const savedUser = localStorage.getItem('audit_user');
@@ -45,7 +47,7 @@ function App() {
   const checkActiveShift = async () => {
     if (!currentUser) return;
     try {
-      const response = await fetch(`http://127.0.0.1:8000/shifts/active/${currentUser.id}`);
+      const response = await fetch(`${API_URL}/shifts/active/${currentUser.id}`);
       if (response.ok) {
         const data = await response.json();
         if (data && data.id) {
@@ -70,7 +72,7 @@ function App() {
 
   const fetchInventory = async (status = 'active') => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/products/inventory?status=${status}`);
+      const response = await fetch(`${API_URL}/products/inventory?status=${status}`);
       if (response.ok) {
         const data = await response.json();
         setInventory(data);
@@ -82,7 +84,7 @@ function App() {
 
   const fetchSalesHistory = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/sales/sales-history');
+      const response = await fetch(`${API_URL}/sales/sales-history`);
       if (response.ok) {
         const data = await response.json();
         setSalesHistory(data);
@@ -95,7 +97,7 @@ function App() {
   const handleRestock = async (productId, quantity) => {
     if (!quantity || quantity <= 0) return;
     try {
-      const response = await fetch('http://127.0.0.1:8000/products/restock-product', {
+      const response = await fetch(`${API_URL}/products/restock-product`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ product_id: productId, quantity: quantity }), 
@@ -109,7 +111,7 @@ function App() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://127.0.0.1:8000/products/add-product', {
+      const response = await fetch(`${API_URL}/products/add-product`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(product),
@@ -135,7 +137,6 @@ function App() {
     }
   }, [currentUser]);
 
-  // UPDATED CONDITIONAL RENDERING
   if (!currentUser) {
     return isRegistering ? (
       <RegisterScreen onBackToLogin={() => setIsRegistering(false)} />

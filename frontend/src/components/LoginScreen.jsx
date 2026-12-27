@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 
-const LoginScreen = ({ onLogin, onNavigateToRegister }) => { // ADDED PROP
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+
+const LoginScreen = ({ onLogin, onNavigateToRegister }) => {
   const [credentials, setCredentials] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -15,7 +17,7 @@ const LoginScreen = ({ onLogin, onNavigateToRegister }) => { // ADDED PROP
     setError('');
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/auth/login', {
+      const response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials),
@@ -23,7 +25,6 @@ const LoginScreen = ({ onLogin, onNavigateToRegister }) => { // ADDED PROP
 
       if (response.ok) {
         const userData = await response.json();
-        // Save to localStorage so they stay logged in if they refresh
         localStorage.setItem('audit_user', JSON.stringify(userData));
         onLogin(userData);
       } else {
