@@ -4,6 +4,8 @@ import ActiveBasket from './checkout/ActiveBasket';
 import SettlementPanel from './checkout/SettlementPanel';
 import ReceiptOverlay from './checkout/ReceiptOverlay';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+
 const CheckoutPage = ({ cart, setCart, inventory, activeShift }) => {
   const [isCredit, setIsCredit] = useState(false);
   const [amountPaidNow, setAmountPaidNow] = useState(0);
@@ -43,7 +45,7 @@ const CheckoutPage = ({ cart, setCart, inventory, activeShift }) => {
     setCustomerSearch(searchTerm);
     if (searchTerm.length > 1) {
       try {
-        const response = await fetch(`http://localhost:8000/customers/search-customers?query=${searchTerm}`);
+        const response = await fetch(`${API_URL}/customers/search-customers?query=${searchTerm}`);
         const data = await response.json();
         setSearchResults(data);
       } catch (error) { console.error("Search error:", error); }
@@ -52,7 +54,7 @@ const CheckoutPage = ({ cart, setCart, inventory, activeShift }) => {
 
   const handleAddCustomer = async () => {
     try {
-      const response = await fetch('http://localhost:8000/customers/add-customer', {
+      const response = await fetch(`${API_URL}/customers/add-customer`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newCustomer),
@@ -67,7 +69,6 @@ const CheckoutPage = ({ cart, setCart, inventory, activeShift }) => {
   };
 
   const handleFinalize = async () => {
-    // BLOCKER: Prevent sales if no shift is active
     if (!activeShift?.id) {
       alert("No active shift found! Please open a shift before recording sales.");
       return;
@@ -80,12 +81,12 @@ const CheckoutPage = ({ cart, setCart, inventory, activeShift }) => {
       payment_type: isCredit ? 'credit' : 'cash',
       customer_id: selectedCustomer ? selectedCustomer.id : null,
       amount_paid: parseFloat(amountPaidNow) || 0,
-      shift_id: activeShift.id, // Mandatory
-      user_id: activeShift.user_id // Mandatory
+      shift_id: activeShift.id,
+      user_id: activeShift.user_id
     };
 
     try {
-      const response = await fetch('http://localhost:8000/sales/record-transaction', {
+      const response = await fetch(`${API_URL}/sales/record-transaction`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(saleData),
@@ -109,7 +110,7 @@ const CheckoutPage = ({ cart, setCart, inventory, activeShift }) => {
   return (
     <div className="relative flex flex-col xl:flex-row gap-4 p-4 bg-slate-950 min-h-[85vh] text-slate-200">
       
-      {/* SHIFT WARNING INDICATOR (Optional visual cue) */}
+      {/* SHIFT WARNING INDICATOR */}
       {!activeShift?.id && (
         <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[100] bg-red-600 text-white px-6 py-2 rounded-full font-bold text-xs animate-pulse uppercase tracking-widest shadow-2xl">
           ⚠️ Shift is Closed. Please open a shift to trade.
@@ -144,7 +145,7 @@ const CheckoutPage = ({ cart, setCart, inventory, activeShift }) => {
         handleFinalize={handleFinalize}
         cart={cart}
         isProcessing={isProcessing}
-        isDisabled={!activeShift?.id} // You can pass this to SettlementPanel to gray out buttons
+        isDisabled={!activeShift?.id}
       />
 
       {/* MODALS */}
@@ -173,7 +174,7 @@ const CheckoutPage = ({ cart, setCart, inventory, activeShift }) => {
         cart={cart}
         grandTotal={grandTotal}
         setCart={setCart}
-        onClose={() => setSaleSuccess(false)} // Ensure you can clear the success state
+        onClose={() => setSaleSuccess(false)}
       />
 
     </div>

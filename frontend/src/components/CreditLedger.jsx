@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
+
 const CreditLedger = () => {
   const [ledgerData, setLedgerData] = useState({ summary: { total_outstanding: 0, active_debtors: 0 }, debtors: [] });
   const [searchTerm, setSearchTerm] = useState("");
@@ -16,7 +17,8 @@ const CreditLedger = () => {
 
   const fetchLedger = async () => {
     try {
-      const response = await fetch('http://localhost:8000/ledger/ledger-dashboard');
+      const response = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/ledger/ledger-dashboard`);
+
       const data = await response.json();
       setLedgerData(data);
     } catch (error) { console.error("Fetch Error:", error); }
@@ -24,7 +26,8 @@ const CreditLedger = () => {
 
   const fetchCustomerStatement = async (id) => {
     try {
-      const response = await fetch(`http://localhost:8000/ledger/customer-statement/${id}`);
+      const response = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/ledger/customer-statement/${id}`);
+
       const data = await response.json();
       setCustomerHistory(data);
     } catch (error) { console.error("Statement Error:", error); }
@@ -76,13 +79,14 @@ const CreditLedger = () => {
     setSelectedCustomer(null);
     setSelectedInvoiceGroup(null);
   };
-
+  
   const handleRecordPayment = async (e) => {
     e.preventDefault();
     if (!paymentAmount || paymentAmount <= 0) return;
     setIsSubmitting(true);
     try {
-      const response = await fetch('http://localhost:8000/ledger/process-payment', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/ledger/process-payment`, {
+
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
